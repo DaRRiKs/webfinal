@@ -11,4 +11,6 @@ public class EmissionFactor
     public decimal KgCo2ePerUnit { get; set; }
 
     public int Scope { get; set; }
+
+    public string? Source { get; set; }
 }

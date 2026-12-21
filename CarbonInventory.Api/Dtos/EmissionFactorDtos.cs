@@ -18,10 +18,13 @@ public class EmissionFactorRequest
 
     [Range(1, 3, ErrorMessage = "Scope должен быть 1, 2 или 3")]
     public int Scope { get; set; }
+
+    [MaxLength(500, ErrorMessage = "Источник не длиннее 500 символов")]
+    public string? Source { get; set; }
 }
 
-public record EmissionFactorResponse(int Id, string Name, string Unit, decimal KgCo2ePerUnit, int Scope)
+public record EmissionFactorResponse(int Id, string Name, string Unit, decimal KgCo2ePerUnit, int Scope, string? Source)
 {
     public static EmissionFactorResponse From(EmissionFactor factor) =>
-        new(factor.Id, factor.Name, factor.Unit, factor.KgCo2ePerUnit, factor.Scope);
+        new(factor.Id, factor.Name, factor.Unit, factor.KgCo2ePerUnit, factor.Scope, factor.Source);
 }

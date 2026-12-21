@@ -26,6 +26,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             entity.Property(f => f.Name).HasMaxLength(200);
             entity.Property(f => f.Unit).HasMaxLength(20);
+            entity.Property(f => f.Source).HasMaxLength(500);
             entity.Property(f => f.KgCo2ePerUnit).HasPrecision(18, 4);
             entity.HasIndex(f => f.Name).IsUnique();
         });

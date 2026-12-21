@@ -17,11 +17,12 @@ public static class DbSeeder
         var office = new Facility { Name = "Головной офис", City = "Астана" };
         var fleet = new Facility { Name = "Автопарк", City = "Алматы" };
 
-        var diesel = new EmissionFactor { Name = "Дизельное топливо", Unit = "л", KgCo2ePerUnit = 2.687m, Scope = 1 };
-        var gas = new EmissionFactor { Name = "Природный газ", Unit = "м3", KgCo2ePerUnit = 2.02m, Scope = 1 };
-        var electricity = new EmissionFactor { Name = "Электроэнергия сети", Unit = "кВт·ч", KgCo2ePerUnit = 0.636m, Scope = 2 };
-        var heat = new EmissionFactor { Name = "Теплоэнергия", Unit = "Гкал", KgCo2ePerUnit = 280m, Scope = 2 };
-        var flights = new EmissionFactor { Name = "Авиаперелёты", Unit = "пасс·км", KgCo2ePerUnit = 0.156m, Scope = 3 };
+        const string demoSource = "Демонстрационные данные";
+        var diesel = new EmissionFactor { Name = "Дизельное топливо", Unit = "л", KgCo2ePerUnit = 2.687m, Scope = 1, Source = demoSource };
+        var gas = new EmissionFactor { Name = "Природный газ", Unit = "м3", KgCo2ePerUnit = 2.02m, Scope = 1, Source = demoSource };
+        var electricity = new EmissionFactor { Name = "Электроэнергия сети", Unit = "кВт·ч", KgCo2ePerUnit = 0.636m, Scope = 2, Source = demoSource };
+        var heat = new EmissionFactor { Name = "Теплоэнергия", Unit = "Гкал", KgCo2ePerUnit = 280m, Scope = 2, Source = demoSource };
+        var flights = new EmissionFactor { Name = "Авиаперелёты", Unit = "пасс·км", KgCo2ePerUnit = 0.156m, Scope = 3, Source = demoSource };
 
         var approved = new ReportingPeriod
         {

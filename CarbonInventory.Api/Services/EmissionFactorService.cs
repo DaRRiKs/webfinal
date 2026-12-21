@@ -39,6 +39,11 @@ public class EmissionFactorService(IEmissionFactorRepository repository) : IEmis
     public async Task<EmissionFactorResponse> UpdateAsync(int id, EmissionFactorRequest request, CancellationToken ct)
     {
         var factor = await FindAsync(id, ct);
+        if ((factor.Scope != request.Scope || factor.Unit != request.Unit) && await repository.IsUsedAsync(id, ct))
+        {
+            throw new ConflictException($"Нельзя изменить Scope или единицу измерения используемого коэффициента «{factor.Name}»");
+        }
+
         await EnsureNameIsFreeAsync(request.Name, id, ct);
 
         Apply(factor, request);
@@ -64,6 +69,12 @@ public class EmissionFactorService(IEmissionFactorRepository repository) : IEmis
         factor.Unit = request.Unit;
         factor.KgCo2ePerUnit = request.KgCo2ePerUnit;
         factor.Scope = request.Scope;
+
+        if (request.Source is not null)
+        {
+            var source = request.Source.Trim();
+            factor.Source = source.Length == 0 ? null : source;
+        }
     }
 
     private async Task<EmissionFactor> FindAsync(int id, CancellationToken ct) =>

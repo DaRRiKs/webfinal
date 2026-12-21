@@ -28,6 +28,18 @@ public class EmissionFactorServiceTests
         await Assert.ThrowsAsync<ConflictException>(() => _service.CreateAsync(request, CancellationToken.None));
     }
 
+    [Theory]
+    [InlineData("л", 2)]
+    [InlineData("кг", 1)]
+    public async Task Update_UsedFactorRejectsScopeOrUnitChange(string unit, int scope)
+    {
+        _repository.IsUsedAsync(1, Arg.Any<CancellationToken>()).Returns(true);
+        var request = new EmissionFactorRequest { Name = "Дизель", Unit = unit, KgCo2ePerUnit = 2.687m, Scope = scope };
+
+        await Assert.ThrowsAsync<ConflictException>(() => _service.UpdateAsync(1, request, CancellationToken.None));
+        await _repository.DidNotReceive().UpdateAsync(Arg.Any<EmissionFactor>(), Arg.Any<CancellationToken>());
+    }
+
     [Fact]
     public async Task Delete_UsedFactor_ThrowsConflict()
     {
