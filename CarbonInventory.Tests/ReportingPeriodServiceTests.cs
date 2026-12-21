@@ -21,12 +21,30 @@ public class ReportingPeriodServiceTests
     }
 
     [Fact]
-    public async Task Approve_DraftPeriod_SetsApprovedStatusAndDate()
+    public async Task Approve_DraftPeriodWithRecords_SetsApprovedStatusAndDate()
     {
+        _periods.HasRecordsAsync(1, Arg.Any<CancellationToken>()).Returns(true);
+
         var result = await _service.ApproveAsync(1, CancellationToken.None);
 
         Assert.Equal(PeriodStatus.Approved, result.Status);
         Assert.NotNull(result.ApprovedAt);
+    }
+
+    [Fact]
+    public async Task Approve_EmptyPeriod_ThrowsConflict()
+    {
+        await Assert.ThrowsAsync<ConflictException>(() => _service.ApproveAsync(1, CancellationToken.None));
+
+        Assert.Equal(PeriodStatus.Draft, _period.Status);
+    }
+
+    [Fact]
+    public async Task Delete_EmptyApprovedPeriod_ThrowsConflict()
+    {
+        _period.Status = PeriodStatus.Approved;
+
+        await Assert.ThrowsAsync<ConflictException>(() => _service.DeleteAsync(1, CancellationToken.None));
     }
 
     [Fact]

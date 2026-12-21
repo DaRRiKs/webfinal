@@ -46,6 +46,11 @@ public class ReportingPeriodService(IReportingPeriodRepository periods, IActivit
     {
         var period = await FindAsync(id, ct);
 
+        if (period.Status == PeriodStatus.Approved)
+        {
+            throw new ConflictException($"Утверждённый период {period.Code} не может быть удалён");
+        }
+
         if (await periods.HasRecordsAsync(id, ct))
         {
             throw new ConflictException($"Период {period.Code} содержит записи и не может быть удалён");
@@ -61,6 +66,11 @@ public class ReportingPeriodService(IReportingPeriodRepository periods, IActivit
         if (period.Status == PeriodStatus.Approved)
         {
             throw new ConflictException($"Период {period.Code} уже утверждён");
+        }
+
+        if (!await periods.HasRecordsAsync(id, ct))
+        {
+            throw new ConflictException($"Период {period.Code} не содержит записей и не может быть утверждён");
         }
 
         period.Status = PeriodStatus.Approved;
