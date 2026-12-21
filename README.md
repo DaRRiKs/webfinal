@@ -242,10 +242,13 @@ curl http://localhost:8080/api/facilities/999
 
 ```bash
 cp .env.example .env
-docker compose up --build
 ```
 
-В PowerShell вместо `cp` — `Copy-Item .env.example .env`.
+В PowerShell используйте `Copy-Item .env.example .env`. Откройте `.env` и замените `REPLACE_WITH_LOCAL_PASSWORD` в `POSTGRES_PASSWORD` своим локальным паролем PostgreSQL. Затем запустите Docker Compose.
+
+```bash
+docker compose up --build
+```
 
 При старте API сам применяет миграции и заполняет пустую БД демо-данными. Откройте `http://localhost:8080/swagger`.
 
@@ -302,7 +305,7 @@ dotnet test
 | `ConnectionStrings__Default` | user-secrets или переменная окружения; в Docker собирается из `.env` |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `API_PORT` | файл `.env` (шаблон — `.env.example`) |
 
-В репозитории нет паролей: `.env` исключён в `.gitignore`, `appsettings.json` не содержит строки подключения.
+Рабочий пароль хранится в локальном `.env`, который исключён через `.gitignore`. В `.env.example` оставлена заглушка, а в `appsettings.json` отсутствует строка подключения.
 
 ## Демо-данные
 
