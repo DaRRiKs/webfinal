@@ -32,7 +32,7 @@ public class ReportingPeriodsController(IReportingPeriodService service) : Contr
     }
 
     [HttpDelete("{id:int}")]
-    [SwaggerOperation(Summary = "Удалить период без записей")]
+    [SwaggerOperation(Summary = "Удалить черновик периода без записей")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -43,7 +43,7 @@ public class ReportingPeriodsController(IReportingPeriodService service) : Contr
     }
 
     [HttpPost("{id:int}/approve")]
-    [SwaggerOperation(Summary = "Утвердить период — после этого записи изменить нельзя")]
+    [SwaggerOperation(Summary = "Утвердить период с записями")]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<ReportingPeriodResponse>> Approve(int id, CancellationToken ct) =>
@@ -54,4 +54,14 @@ public class ReportingPeriodsController(IReportingPeriodService service) : Contr
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PeriodReport>> GetReport(int id, CancellationToken ct) =>
         await service.GetReportAsync(id, ct);
+
+    [HttpGet("{id:int}/report.csv")]
+    [SwaggerOperation(Summary = "Скачать отчёт по периоду в CSV")]
+    [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, "text/csv")]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetReportCsv(int id, CancellationToken ct)
+    {
+        var report = await service.GetReportAsync(id, ct);
+        return File(PeriodReportCsv.Encode(report), "text/csv; charset=utf-8", $"report-{report.PeriodCode}.csv");
+    }
 }

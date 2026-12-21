@@ -148,6 +148,7 @@ Swagger: `http://localhost:8080/swagger`.
 | DELETE | `/api/reporting-periods/{id}` | 204 | 404, 409 |
 | POST | `/api/reporting-periods/{id}/approve` | 200 | 404, 409 |
 | GET | `/api/reporting-periods/{id}/report` | 200 | 404 |
+| GET | `/api/reporting-periods/{id}/report.csv` | 200, файл CSV | 404 |
 | GET | `/api/activities` | 200 + X-Total-Count | 400 |
 | GET | `/api/activities/{id}` | 200 | 404 |
 | POST | `/api/activities` | 201 + Location | 400, 404, 409 |
@@ -204,6 +205,14 @@ curl http://localhost:8080/api/reporting-periods/2/report
             {"scope":3,"tonnes":0,"sharePercent":0}],
  "byFacility":[{"facility":"Завод «Северный»","tonnes":805.440,"sharePercent":88.570}, "..."]}
 ```
+
+Скачать тот же отчёт в CSV (итог, Scope и объекты):
+
+```bash
+curl -f http://localhost:8080/api/reporting-periods/2/report.csv -o report-2026-Q4.csv
+```
+
+CSV использует UTF-8 с BOM, запятые между полями и точку в десятичных числах.
 
 Изменение в утверждённом периоде (409):
 
@@ -350,7 +359,7 @@ CarbonInventory/
 1. Открыть Swagger. `GET /api/facilities` — список объектов.
 2. `POST /api/facilities` → 201, показать `Location`. `PUT` → 200. `DELETE` → 204. Повторный `GET` по этому id → 404.
 3. `POST /api/activities` в период 2 (черновик) → выбросы посчитаны автоматически.
-4. `GET /api/reporting-periods/2/report` — итог и доли по Scope и объектам.
+4. `GET /api/reporting-periods/2/report` — итог и доли по Scope и объектам. Скачать CSV через `/api/reporting-periods/2/report.csv`.
 5. `POST /api/reporting-periods/2/approve` → период утверждён. Попытка `DELETE` записи этого периода → 409.
 6. `POST /api/facilities` с пустым названием → 400 с сообщениями об ошибках.
 7. `GET /api/facilities/999` → 404.
