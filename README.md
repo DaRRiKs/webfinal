@@ -148,7 +148,7 @@ Swagger: `http://localhost:8080/swagger`.
 | DELETE | `/api/reporting-periods/{id}` | 204 | 404, 409 |
 | POST | `/api/reporting-periods/{id}/approve` | 200 | 404, 409 |
 | GET | `/api/reporting-periods/{id}/report` | 200 | 404 |
-| GET | `/api/activities?periodId=` | 200 | |
+| GET | `/api/activities` | 200 + X-Total-Count | 400 |
 | GET | `/api/activities/{id}` | 200 | 404 |
 | POST | `/api/activities` | 201 + Location | 400, 404, 409 |
 | PUT | `/api/activities/{id}` | 200 | 400, 404, 409 |
@@ -213,6 +213,14 @@ curl -X DELETE http://localhost:8080/api/activities/1
 ```json
 {"title":"Конфликт","status":409,"detail":"Период 2026-Q3 утверждён, изменения запрещены"}
 ```
+
+Фильтрация и пагинация записей (200):
+
+```bash
+curl -i 'http://localhost:8080/api/activities?periodId=2&facilityId=1&scope=2&page=1&pageSize=20'
+```
+
+Фильтры `periodId`, `facilityId` и `scope` можно комбинировать. Если указан `page` или `pageSize`, используются значения по умолчанию 1 и 20 соответственно. Максимальный размер страницы — 100. Без обоих параметров возвращаются все подходящие записи. `X-Total-Count` содержит число записей по переданным фильтрам до пагинации.
 
 Невалидный запрос (400):
 
@@ -360,4 +368,4 @@ CarbonInventory/
 - Нет импорта данных из Excel/CSV.
 - Коэффициенты демонстрационные.
 - Отчёт считается в памяти. Для больших объёмов агрегацию стоит перенести в SQL.
-- Нет пагинации списков: для учебного объёма данных она не нужна.
+- Пагинация реализована для записей о деятельности.

@@ -10,9 +10,14 @@ namespace CarbonInventory.Api.Controllers;
 public class ActivitiesController(IActivityService service) : ControllerBase
 {
     [HttpGet]
-    [SwaggerOperation(Summary = "Список записей (можно отфильтровать по periodId)")]
-    public async Task<ActionResult<List<ActivityResponse>>> GetAll([FromQuery] int? periodId, CancellationToken ct) =>
-        await service.GetAllAsync(periodId, ct);
+    [SwaggerOperation(Summary = "Список записей с фильтрами и постраничной выдачей")]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<List<ActivityResponse>>> GetAll([FromQuery] ActivityListQuery query, CancellationToken ct)
+    {
+        var (items, total) = await service.SearchAsync(query, ct);
+        Response.Headers["X-Total-Count"] = total.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return items;
+    }
 
     [HttpGet("{id:int}")]
     [SwaggerOperation(Summary = "Запись по id")]

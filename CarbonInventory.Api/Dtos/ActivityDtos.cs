@@ -3,6 +3,24 @@ using CarbonInventory.Api.Entities;
 
 namespace CarbonInventory.Api.Dtos;
 
+public class ActivityListQuery
+{
+    [Range(1, int.MaxValue)]
+    public int? PeriodId { get; set; }
+
+    [Range(1, int.MaxValue)]
+    public int? FacilityId { get; set; }
+
+    [Range(1, 3)]
+    public int? Scope { get; set; }
+
+    [Range(1, int.MaxValue)]
+    public int? Page { get; set; }
+
+    [Range(1, 100)]
+    public int? PageSize { get; set; }
+}
+
 public class ActivityRequest
 {
     [Range(1, int.MaxValue, ErrorMessage = "Укажите объект учёта")]

@@ -7,7 +7,7 @@ namespace CarbonInventory.Api.Services;
 
 public interface IActivityService
 {
-    Task<List<ActivityResponse>> GetAllAsync(int? periodId, CancellationToken ct);
+    Task<(List<ActivityResponse> Items, int Total)> SearchAsync(ActivityListQuery query, CancellationToken ct);
 
     Task<ActivityResponse> GetByIdAsync(int id, CancellationToken ct);
 
@@ -24,8 +24,12 @@ public class ActivityService(
     IEmissionFactorRepository factors,
     IReportingPeriodRepository periods) : IActivityService
 {
-    public async Task<List<ActivityResponse>> GetAllAsync(int? periodId, CancellationToken ct) =>
-        (await activities.GetAllAsync(periodId, ct)).Select(ActivityResponse.From).ToList();
+    public async Task<(List<ActivityResponse> Items, int Total)> SearchAsync(ActivityListQuery query, CancellationToken ct)
+    {
+        var (records, total) = await activities.SearchAsync(
+            query.PeriodId, query.FacilityId, query.Scope, query.Page, query.PageSize, ct);
+        return (records.Select(ActivityResponse.From).ToList(), total);
+    }
 
     public async Task<ActivityResponse> GetByIdAsync(int id, CancellationToken ct) =>
         ActivityResponse.From(await FindAsync(id, ct));
